@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 import torch
-from unilab.base.rotation import np_quat_conjugate, np_quat_mul, np_quat_to_axis_angle
+from unilab.utils.math import np_quat_conjugate, np_quat_mul, np_quat_to_axis_angle
 
 
 def np_normalize_axis(axis: np.ndarray | tuple[float, ...] | list[float]) -> np.ndarray:

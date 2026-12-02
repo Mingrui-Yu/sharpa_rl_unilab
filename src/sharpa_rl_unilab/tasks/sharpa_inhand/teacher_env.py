@@ -41,15 +41,13 @@ class SharpaTeacherEnv:
         defer_finite_validation: bool = False,
     ):
         validate_observation_config(cfg)
-        overrides = EnvConfigAdapter(
-            cfg, root_dir=".", algo_name=str(cfg.algo.algo)
-        ).build_task_env_cfg_override()
+        overrides = EnvConfigAdapter(cfg, root_dir=".").build_task_env_cfg_override()
         # UniLab publishes only policy/critic in TorchEnvState. Sharpa needs all
         # four HORA groups at the terminal boundary, so it owns a tensor-only
         # selected-row autoreset while keeping NumPy out of the hot path.
         overrides["auto_reset"] = False
         if defer_finite_validation:
-            overrides["defer_finite_validation"] = True
+            overrides["finite_validation_mode"] = "deferred"
             # Ignored spectator rows may eventually diverge after their episode
             # finishes. The evaluator clears those verdicts before close.
             overrides["finite_validation_interval"] = 401

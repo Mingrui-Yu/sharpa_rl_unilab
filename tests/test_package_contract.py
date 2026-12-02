@@ -98,7 +98,7 @@ def test_supermimic_backend_owners_inherit_shared_task_base():
 
 
 def test_unilab_dependency_is_pinned():
-    assert version("unilab") == "1.5.6"
+    assert version("unilab") == "1.6.4"
 
 
 def test_registration_outside_checkout(tmp_path):
