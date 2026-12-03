@@ -92,6 +92,7 @@ def make_observations(*, order=("actor", "critic", "priv_info", "proprio_hist"),
     env = SimpleNamespace(
         num_envs=n,
         device=torch.device("cpu"),
+        cfg=SimpleNamespace(defer_finite_validation=False),
         common_step_counter=0,
         step_dt=0.05,
         rng=ManagerRng(device="cpu").manual_seed(42),

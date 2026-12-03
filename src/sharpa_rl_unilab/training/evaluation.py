@@ -170,16 +170,13 @@ class BatchedEvaluationRng(ManagerRng):
             return torch.empty((0,), dtype=dtype, device=self.device)
         return torch.cat(draws)
 
-    def choice(self, a, size, *, p, replacement=True):
+    def choice(self, a, size, *, p):
         shape = self._shape(size)
         if self._reset_slot is not None and shape != (self.num_envs,):
-            return self._streams[self._reset_slot].choice(a, size, p=p, replacement=replacement)
+            return self._streams[self._reset_slot].choice(a, size, p=p)
         if len(shape) != 1 or shape[0] != self.num_envs:
             raise ValueError("Batched choice requires one draw per evaluation slot")
-        return torch.cat(
-            [stream.choice(a, 1, p=p, replacement=replacement) for stream in self._streams],
-            dim=0,
-        )
+        return torch.cat([stream.choice(a, 1, p=p) for stream in self._streams], dim=0)
 
 
 def scene_protocol(cfg):

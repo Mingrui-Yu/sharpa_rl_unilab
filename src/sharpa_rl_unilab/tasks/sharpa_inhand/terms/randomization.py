@@ -6,9 +6,9 @@ from typing import TYPE_CHECKING, Any, cast
 
 import numpy as np
 import torch
-from unilab.base.rotation import np_quat_apply
 from unilab.dtype_config import get_global_dtype
 from unilab.managers import ManagerTermBase
+from unilab.utils.math import np_quat_apply
 
 from sharpa_rl_unilab.tasks.sharpa_inhand.terms.compat import (
     manager_tensor,
