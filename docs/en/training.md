@@ -25,10 +25,10 @@ training the teacher.
 
 ## 2. Train a policy
 
-SuperMimic defaults to HORA teacher training. It learns a multi-step world model from
-real transitions, then optimizes the teacher through differentiable imagined rollouts
-with analytic Sharpa rewards and soft drop termination. PPO, APPO and FlashSAC use the
-same teacher/student pipeline.
+SuperMimic defaults to HORA teacher training. The external `unisupermimic` package owns
+the learner, replay, world-model and imagination updates; this repository provides the
+Sharpa state codec, analytic rewards, observations, soft drop termination and record
+publishing. PPO, APPO and FlashSAC use the same teacher/student pipeline.
 
 SuperMimic also offers an opt-in single stage. Its actor consumes only the 147-dimensional
 measurable observation history; privileged information is used only by the critic and

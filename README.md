@@ -53,8 +53,8 @@ with a privileged training critic. Critics retain the V/Q structure required by 
 
 ## Installation and validation
 
-UniLab 1.6.4 and its CUDA Torch wheels are resolved from the configured package
-indexes.
+UniLab 1.6.4, Uni-SuperMimic 0.1.0 and their CUDA Torch wheels are resolved
+from the configured package indexes.
 
 ```bash
 git clone https://github.com/unilabsim/sharpa_rl_unilab.git

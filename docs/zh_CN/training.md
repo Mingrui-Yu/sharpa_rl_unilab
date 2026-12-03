@@ -22,9 +22,9 @@ bash src/sharpa_rl_unilab/tools/sharpa_collect_grasps.sh 0.8 0.9 1 1.1 1.2 1.3 1
 
 ## 2. 训练策略
 
-SuperMimic 默认使用 HORA teacher 训练：从真实 transition 学习多步可微世界模型，
-再用 Sharpa 解析奖励和软掉落终止在想象轨迹中优化 teacher。PPO、APPO、FlashSAC
-使用相同的 teacher/student 流程。
+SuperMimic 默认使用 HORA teacher 训练：外部 `unisupermimic` 包负责 learner、
+replay、世界模型与想象更新；本仓库提供 Sharpa 状态 codec、解析奖励、观测、
+软掉落终止与记录发布。PPO、APPO、FlashSAC 使用相同的 teacher/student 流程。
 
 SuperMimic 另提供显式可选的单阶段训练。Actor 只接收 147 维可测观测历史，特权信息
 仅供 critic 和世界模型训练使用，不需要后续蒸馏：
