@@ -37,7 +37,15 @@ def file_digest(path):
 
 def optimizer_metadata(learner):
     result = {}
-    for name in ("optimizer", "actor_optimizer", "critic_optimizer", "temperature_optimizer"):
+    for name in (
+        "optimizer",
+        "actor_optimizer",
+        "critic_optimizer",
+        "temperature_optimizer",
+        "opt_wm",
+        "opt_pi",
+        "opt_v",
+    ):
         optimizer = getattr(learner, name, None)
         if optimizer is not None:
             result[name] = [
@@ -74,7 +82,8 @@ def save_teacher(path, cfg, actor, critic, learner, counters, elapsed):
         for name in ("actor", "critic"):
             snapshot["learner"][name] = snapshot[name]
     else:
-        snapshot["optimizer"] = learner.optimizer.state_dict()
+        if hasattr(learner, "optimizer"):
+            snapshot["optimizer"] = learner.optimizer.state_dict()
         if isinstance(learner, TeacherAPPOLearner):
             snapshot["target_actor"] = frozen_weights(learner.target_actor)
     torch.save(snapshot, path)

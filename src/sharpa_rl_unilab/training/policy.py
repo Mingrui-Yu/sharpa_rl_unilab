@@ -4,12 +4,19 @@ from __future__ import annotations
 
 import torch
 from tensordict import TensorDict
+from unisupermimic import Policy as UniSuperMimicPolicy
 
+from sharpa_rl_unilab.algos.hora.distribution import PolicySample
 from sharpa_rl_unilab.algos.hora.flashsac import CleanQ, TeacherFlashActor, TeacherFlashLearner
 from sharpa_rl_unilab.algos.hora.models import split_actor
 from sharpa_rl_unilab.algos.hora.on_policy import CleanValue, TeacherActor
-from sharpa_rl_unilab.algos.supermimic.networks import SuperMimicActor
-from sharpa_rl_unilab.tasks.sharpa_inhand.protocol import ACTOR_DIM, CRITIC_DIM
+from sharpa_rl_unilab.tasks.sharpa_inhand.protocol import (
+    ACTION_DIM,
+    ACTOR_DIM,
+    ACTOR_HISTORY,
+    CRITIC_DIM,
+    FRAME_DIM,
+)
 
 from .configuration import config_dict
 
@@ -32,7 +39,13 @@ def make_actor(cfg, device="cpu", *, student=False, model=None, stage=None):
         and (stage == "direct" or stage is None and bool(cfg.algo.get("single_stage", False)))
     )
     if direct:
-        actor = SuperMimicActor(model)
+        actor = UniSuperMimicPolicy(
+            FRAME_DIM,
+            0,
+            ACTION_DIM,
+            hist=ACTOR_HISTORY,
+            hidden=tuple(int(value) for value in model["actor_hidden_dims"]),
+        )
     elif cfg.algo.algo == "flashsac":
         actor = TeacherFlashActor(model, student=student)
     else:
@@ -89,10 +102,32 @@ def make_models(cfg, device):
     return actor, CleanValue(model).to(device), None
 
 
+class _DeterministicPolicyOutput:
+    def __init__(self, action: torch.Tensor):
+        self.action = action
+
+    def deterministic(self) -> torch.Tensor:
+        return self.action
+
+    def sample(self, noise: torch.Tensor | None = None, *, log_prob=True) -> PolicySample:
+        del noise, log_prob
+        return PolicySample(
+            raw=self.action,
+            action=self.action,
+            mean=self.action,
+            std=torch.ones_like(self.action),
+            log_prob=None,
+        )
+
+    @property
+    def std(self) -> torch.Tensor:
+        return torch.ones_like(self.action)
+
+
 @torch.no_grad()
 def observe_new_samples(actor, critic, packed: torch.Tensor, clean: torch.Tensor) -> None:
-    if isinstance(actor, SuperMimicActor):
-        actor.obs_normalizer.update(packed.reshape(-1, ACTOR_DIM))
+    if isinstance(actor, UniSuperMimicPolicy):
+        actor.update_normalizers(packed.reshape(-1, ACTOR_HISTORY, FRAME_DIM), None)
     else:
         base, _ = split_actor(packed)
         actor.shared.obs_normalizer.update(base.reshape(-1, ACTOR_DIM))
@@ -102,10 +137,10 @@ def observe_new_samples(actor, critic, packed: torch.Tensor, clean: torch.Tensor
 
 @torch.no_grad()
 def inference_distribution(actor, obs, device, history_normalizer=None):
-    if isinstance(actor, SuperMimicActor):
+    if isinstance(actor, UniSuperMimicPolicy):
         data = tensor_obs({"obs": obs["obs"]}, device)
-        inputs = {"actor": data["obs"]}
-        return actor.policy(TensorDict(inputs, batch_size=data["obs"].shape[0]))
+        frames = data["obs"].reshape(-1, ACTOR_HISTORY, FRAME_DIM)
+        return _DeterministicPolicyOutput(actor(frames, None).clamp(-1, 1))
     keys = ("obs", "priv_info") if history_normalizer is None else ("obs", "proprio_hist")
     data = tensor_obs({key: obs[key] for key in keys}, device)
     inputs = {"actor": data["obs"]}
