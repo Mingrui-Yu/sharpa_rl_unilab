@@ -57,7 +57,7 @@ seed、单卡 RTX 4090 的 MJWarp 验证中，该路径完成 3000 iterations
 
 ## 安装与校验
 
-UniLab 1.6.4、Uni-SuperMimic 0.1.0 及其 CUDA Torch wheel 会从已配置的包索引解析。
+UniLab 1.6.4、Uni-SuperMimic 0.1.1 及其 CUDA Torch wheel 会从已配置的包索引解析。
 
 ```bash
 git clone https://github.com/unilabsim/sharpa_rl_unilab.git
